@@ -1,0 +1,21 @@
+CARPETA lib (OPCIONAL)
+
+La pàgina necessita quatre llibreries de codi obert (llegir PDF, llegir Word,
+crear el full de càlcul). Si aquesta carpeta és buida, la pàgina les carrega
+des de cdnjs.cloudflare.com. Si vols que no depengui de cap servei extern
+(per exemple, perquè la xarxa d'algun centre el bloqueja), baixa aquests
+quatre fitxers i desa'ls aquí amb EXACTAMENT aquests noms:
+
+  pdf.min.js         https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js
+  pdf.worker.min.js  https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js
+  jszip.min.js       https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js
+  exceljs.min.js     https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js
+
+Per baixar-los: obre cada enllaç al navegador, clic dret → «Anomena i desa la
+pàgina» (o Ctrl+S) i canvia el nom pel de la columna esquerra.
+Després puja'ls al repositori dins d'aquesta carpeta (lib).
+No cal tocar res més: la pàgina prova primer els fitxers d'aquesta carpeta.
+
+Llicències de les llibreries: pdf.js (Apache-2.0), JSZip (MIT o GPL-3.0),
+ExcelJS (MIT). Si les redistribuïu, conserveu els avisos de llicència que
+porten dins els fitxers.

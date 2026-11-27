@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Generador de rúbriques de la Competència Digital de l'Alumnat a partir de l'informe del centre.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B6B62'/%3E%3Cpath d='M7 10h18M7 16h18M7 22h18M13 8v16M20 8v16' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<title>Rúbriques CDA</title>
+<style>html,body{margin:0}img{max-width:100%}</style>
+<style>
+/* Concepte: taula de treball sobre fons verd-gris; l'accent teal marca l'acció i quatre tons progressius marquen els nivells d'assoliment. */
+:root {
+  --bg: #F3F7F6; --surface: #FFFFFF; --fg: #14211E; --muted: #55676A; --line: #D5DFDC; --soft: #EAF1EF;
+  --accent: #0B6B62; --accent-fg: #FFFFFF; --accent-soft: #DCEFEC; --danger: #A63A2B;
+  --l1: #A8402F; --l1t: #F8E5E0; --l2: #8F5F00; --l2t: #F7EBC9; --l3: #1B6685; --l3t: #DCEDF4; --l4: #2A7539; --l4t: #DAEEDC;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1513; --surface: #15201E; --fg: #E5EFEC; --muted: #9AAEAA; --line: #2A3A37; --soft: #1B2A27;
+    --accent: #4CC4B5; --accent-fg: #06211D; --accent-soft: #14352F; --danger: #F08C7C;
+    --l1: #F29C8C; --l1t: #3A201B; --l2: #E8B94A; --l2t: #382C0E; --l3: #74BEDD; --l3t: #12303B; --l4: #78D18B; --l4t: #15321C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1513; --surface: #15201E; --fg: #E5EFEC; --muted: #9AAEAA; --line: #2A3A37; --soft: #1B2A27;
+  --accent: #4CC4B5; --accent-fg: #06211D; --accent-soft: #14352F; --danger: #F08C7C;
+  --l1: #F29C8C; --l1t: #3A201B; --l2: #E8B94A; --l2t: #382C0E; --l3: #74BEDD; --l3t: #12303B; --l4: #78D18B; --l4t: #15321C;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding: 0;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; padding-block: 28px 36px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-head); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 700; }
+h2 { font-size: 1.15rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; }
+.lead { color: var(--muted); max-width: 62ch; margin-top: 6px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: inline-grid; place-items: center; font-size: 0.8rem; font-weight: 700; flex: none; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+.btn { font: inherit; font-weight: 600; font-size: 0.9rem; border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); min-height: 40px; }
+.btn.secondary { background: transparent; color: var(--accent); }
+.btn.ghost { border-color: var(--line); color: var(--fg); background: transparent; font-weight: 500; }
+.btn.tiny { padding: 3px 10px; min-height: 28px; font-size: 0.8rem; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.status { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--soft); font-size: 0.82rem; font-weight: 500; }
+.chip.example { background: var(--l2t); color: var(--l2); }
+.chip.ok { background: var(--accent-soft); color: var(--accent); }
+.drop {
+  display: grid; gap: 4px; justify-items: center; text-align: center; padding: 22px 16px; border: 1.5px dashed var(--line); border-radius: 10px;
+  background: var(--bg); cursor: pointer;
+}
+.drop.over, .drop:hover { border-color: var(--accent); background: var(--accent-soft); }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.drop strong { font-family: var(--font-head); font-size: 1rem; }
+details summary { cursor: pointer; font-weight: 500; color: var(--accent); }
+textarea { width: 100%; min-height: 120px; margin-top: 10px; font: 0.85rem/1.4 var(--font-body); padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); resize: vertical; }
+.msg { font-size: 0.9rem; border-radius: 8px; padding: 10px 12px; background: var(--soft); }
+.msg.error { background: var(--l1t); color: var(--l1); }
+
+.courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.course { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.course header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.course header div { display: flex; gap: 4px; }
+.check { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: start; cursor: pointer; padding: 4px 2px; }
+.check input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--accent); }
+.check .cnt { grid-column: 2; color: var(--muted); font-size: 0.78rem; margin-top: -2px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; min-width: 0; }
+legend { font-weight: 600; padding: 0; margin-bottom: 6px; font-family: var(--font-head); }
+.radio { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; cursor: pointer; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.radio:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.radio input { margin-top: 4px; accent-color: var(--accent); }
+.radio span:last-child { grid-column: 2; color: var(--muted); font-size: 0.83rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.tab { flex: none; font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.rhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: end; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; min-width: 980px; font-size: 0.85rem; line-height: 1.45; }
+th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 10px; vertical-align: top; text-align: left; }
+th:last-child, td:last-child { border-right: 0; }
+tbody tr:last-child td { border-bottom: 0; }
+thead th { font-family: var(--font-head); font-size: 0.82rem; font-weight: 600; background: var(--soft); border-bottom-width: 3px; }
+th.lv1 { background: var(--l1t); color: var(--l1); border-bottom-color: var(--l1); }
+th.lv2 { background: var(--l2t); color: var(--l2); border-bottom-color: var(--l2); }
+th.lv3 { background: var(--l3t); color: var(--l3); border-bottom-color: var(--l3); }
+th.lv4 { background: var(--l4t); color: var(--l4); border-bottom-color: var(--l4); }
+th.c-code { width: 70px; } th.c-main { width: 24%; } th.c-sab { width: 19%; } th.c-lv { width: 16%; }
+.code { display: inline-block; font-family: var(--font-head); font-weight: 600; font-size: 0.75rem; padding: 1px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+td.ed { cursor: text; }
+td.ed:hover { background: var(--soft); }
+td.ed:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--surface); }
+td ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+
+[hidden] { display: none !important; }
+.evalbar { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.evfields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+.evfields label { display: grid; gap: 2px; font-size: 0.78rem; font-weight: 600; color: var(--muted); min-width: 0; }
+.evfields input { font: inherit; font-size: 0.9rem; font-weight: 400; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); min-width: 0; width: 100%; }
+.evrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 0.85rem; padding: 6px 14px; border: 0; background: transparent; color: var(--fg); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.evsum { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip.c1 { background: var(--l1t); color: var(--l1); } .chip.c2 { background: var(--l2t); color: var(--l2); }
+.chip.c3 { background: var(--l3t); color: var(--l3); } .chip.c4 { background: var(--l4t); color: var(--l4); }
+td.pick { position: relative; cursor: pointer; padding-right: 28px; }
+td.pick.lv1:hover { background: var(--l1t); } td.pick.lv2:hover { background: var(--l2t); }
+td.pick.lv3:hover { background: var(--l3t); } td.pick.lv4:hover { background: var(--l4t); }
+td.pick.on.lv1 { background: var(--l1t); box-shadow: inset 0 0 0 2px var(--l1); }
+td.pick.on.lv2 { background: var(--l2t); box-shadow: inset 0 0 0 2px var(--l2); }
+td.pick.on.lv3 { background: var(--l3t); box-shadow: inset 0 0 0 2px var(--l3); }
+td.pick.on.lv4 { background: var(--l4t); box-shadow: inset 0 0 0 2px var(--l4); }
+td.pick.on::after { content: '✓'; position: absolute; top: 6px; right: 9px; font-weight: 700; }
+td.pick.on.lv1::after { color: var(--l1); } td.pick.on.lv2::after { color: var(--l2); }
+td.pick.on.lv3::after { color: var(--l3); } td.pick.on.lv4::after { color: var(--l4); }
+tr.done td.pick:not(.on) { opacity: 0.55; }
+td.pick:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 560px) { .evfields { grid-template-columns: 1fr 1fr; } .evfields label:first-child { grid-column: 1 / -1; } }
+.rm { display: block; margin-top: 8px; font: inherit; font-size: 0.75rem; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.rm:hover { color: var(--danger); border-color: var(--danger); }
+td.emptyrow { text-align: center; color: var(--muted); padding: 22px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 0.88rem; max-width: min(92vw, 520px); z-index: 20; }
+@media (prefers-reduced-motion: no-preference) { .btn, .tab, .drop { transition: background .15s, border-color .15s; } }
+@media (max-width: 560px) { .panel { padding: 14px; } .wrap { padding-top: 18px; } }
+.privacy { margin: 8px auto 0; max-width: 62ch; text-align: center; font-size: 0.88rem; color: var(--muted); }
+.privacy strong { color: var(--fg); }
+.logos { background: #fff; border-top: 1px solid var(--line); padding-block: 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.logos-in { max-width: 760px; margin: 0 auto; }
+.logos img { display: block; width: 100%; height: auto; max-width: 725px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Rúbriques CDA</h1>
+    <p class="lead">Carrega l'informe de la Competència Digital de l'Alumnat del teu centre, tria cursos i àrees, i obtén una rúbrica redactada amb els criteris i sabers que s'hi han seleccionat.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="h-1">
+    <h2 id="h-1"><span class="num">1</span> Informe del centre</h2>
+    <div class="status" id="status" aria-live="polite"></div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+      <strong>Arrossega l'informe aquí o tria un fitxer</strong>
+      <span class="muted small">PDF o Word (.docx). Si el tens en .doc, desa'l com a .docx o PDF. El fitxer es llegeix al teu navegador i no s'envia enlloc.</span>
+    </label>
+    <details>
+      <summary>O enganxa el text de l'informe</summary>
+      <textarea id="paste" placeholder="Copia el contingut de l'informe i enganxa'l aquí" aria-label="Text de l'informe"></textarea>
+      <div class="actions" style="margin-top:8px"><button class="btn secondary" id="readPaste" type="button">Llegeix el text</button></div>
+    </details>
+    <div id="msg" role="status"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-2">
+    <h2 id="h-2"><span class="num">2</span> Cursos i àrees</h2>
+    <div class="courses" id="courses"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-3">
+    <h2 id="h-3"><span class="num">3</span> Format de la rúbrica</h2>
+    <div class="opts">
+      <fieldset>
+        <legend>Una fila per…</legend>
+        <label class="radio"><input type="radio" name="mode" value="criteris" checked><span><strong>Criteri d'avaluació</strong></span><span>Una rúbrica per àrea, amb una fila per cada criteri. Pots mostrar-hi els sabers associats.</span></label>
+        <label class="radio"><input type="radio" name="mode" value="sabers"><span><strong>Saber</strong></span><span>Una rúbrica per àrea, amb una fila per cada saber (agrupats pel criteri al qual pertanyen).</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Opció</legend>
+        <label class="check"><input type="checkbox" id="optSab" checked><span>Mostra els sabers de cada criteri</span><span class="cnt">Només en la rúbrica per criteris.</span></label>
+        
+      </fieldset>
+    </div>
+    <div class="actions"><button class="btn" id="gen" type="button">Genera les rúbriques</button><span class="muted small" id="genHint"></span></div>
+  </section>
+
+  <section class="panel" id="results" aria-labelledby="h-4" hidden>
+    <h2 id="h-4"><span class="num">4</span> Rúbriques</h2>
+    <div id="skipped"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Rúbriques generades"></div>
+    <div class="rhead">
+      <div><h3 id="rtitle"></h3><p class="muted small" id="rmeta"></p></div>
+      <div class="actions">
+        
+        <button class="btn" id="xlsx" type="button">Descarrega el full de càlcul (.xlsx)</button>
+      </div>
+    </div>
+    <div class="evalbar" id="evalbar">
+      
+      <div class="evrow">
+        <div class="seg" role="group" aria-label="Mode de la rúbrica">
+          <button type="button" id="modeEval" aria-pressed="true">Avaluar</button>
+          <button type="button" id="modeEdit" aria-pressed="false">Editar descriptors</button>
+        </div>
+        <div class="evsum" id="evsum" aria-live="polite"></div>
+        <div class="actions">
+          <button class="btn ghost tiny" id="restoreRows" type="button" hidden>Restaura les files tretes</button>
+          <button class="btn ghost tiny" id="clearRub" type="button">Buida aquesta rúbrica</button>
+          <button class="btn ghost tiny" id="newStudent" type="button">Nou alumne/a</button>
+        </div>
+      </div>
+    </div>
+    <div class="tablewrap"><table id="rtable"></table></div>
+    <p class="muted small">L'avaluació es fa al full de càlcul: descarrega el .xlsx, puja'l a Google Drive i obre'l amb Fulls de càlcul (també funciona amb Excel). A cada fila, la llista desplegable «Nivell assolit» és darrere dels quatre nivells: quan en tries un, s'il·lumina el descriptor corresponent. Al peu hi ha el recompte per nivell. Cada rúbrica és una pestanya: per avaluar un altre alumne/a, duplica la pestanya i escriu-hi el nom a la capçalera. Abans de descarregar, pots treure les files que no et facin falta amb el botó «Treu» de cada fila (el full només inclou les files que hi queden). Aquí també pots marcar nivells (clic a la casella) i el fitxer els durà ja triats.</p>
+  </section>
+  <p class="privacy"><strong>Privadesa.</strong> L'informe es llegeix al teu navegador i no es puja a cap servidor. Les dades no seran compartides ni quedaran públiques per a ningú més.</p>
+</div>
+<div class="logos"><div class="logos-in"><img src="img/logos-institucionals.png" width="725" height="69" alt="Programa finançat pel Ministeri d'Educació, Formació Professional i Esports, amb el suport de la Generalitat de Catalunya. Mentories 4.0, Gobierno de España, Código Escuela 4.0 i Generalitat de Catalunya."></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="application/json" id="sample-data">{"school":"","courses":[]}</script>
+<script>
+/* ===== Nucli: lector de l'informe CDA i redactor de descriptors ===== */
+var LEVELS = ['No assolit', 'Assoliment satisfactori', 'Assoliment notable', 'Assoliment excel·lent'];
+
+function normLine(l) { return l.replace(/[​-‍⁠﻿]/g, '').replace(/[ \s]+/g, ' ').trim(); }
+
+function parseReport(text) {
+  var lines = text.split(/\r?\n/).map(normLine).filter(Boolean);
+  var RE_COURSE = /Competència Digital de l.Alumnat\s*[-–—]\s*(.+)$/i;
+  var RE_CRIT = /^Criteris d.avaluació per a l.àrea/i;
+  var RE_SAB = /^Sabers per a l.àrea/i;
+  var RE_CA = /^CA\s*(\d+\.\d+)\s*(.*)$/;
+  var RE_NONE = /^No hi ha (criteris|sabers)/i;
+  var res = { school: '', courses: [] };
+  var course = null, area = null, section = null, cur = null, mode = null;
+
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i], next = lines[i + 1] || '';
+    var mc = line.match(RE_COURSE);
+    if (mc) {
+      course = { name: mc[1].trim(), areas: [] };
+      res.courses.push(course);
+      area = null; section = null; cur = null;
+      continue;
+    }
+    if (RE_COURSE.test(next) && !RE_CA.test(line) && line.charAt(0) !== '•') {
+      if (!res.school) res.school = line;
+      continue;
+    }
+    if (RE_CRIT.test(next) && course && !RE_CA.test(line) && line.charAt(0) !== '•') {
+      area = { name: line, crit: [], sab: [] };
+      course.areas.push(area);
+      section = null; cur = null;
+      continue;
+    }
+    if (!course || !area) continue;
+    if (RE_CRIT.test(line)) { section = 'crit'; cur = null; continue; }
+    if (RE_SAB.test(line)) { section = 'sab'; cur = null; continue; }
+    if (RE_NONE.test(line)) continue;
+    if (!section) continue;
+    var ma = line.match(RE_CA);
+    if (ma) {
+      cur = { code: ma[1], text: ma[2], items: [] };
+      (section === 'crit' ? area.crit : area.sab).push(cur);
+      mode = 'desc';
+      continue;
+    }
+    if (!cur) continue;
+    if (line.charAt(0) === '•') {
+      cur.items.push(line.replace(/^•\s*/, ''));
+      mode = 'bullet';
+    } else if (mode === 'bullet' && cur.items.length) {
+      cur.items[cur.items.length - 1] += ' ' + line;
+    } else {
+      cur.text += (cur.text ? ' ' : '') + line;
+    }
+  }
+
+  /* fusiona criteris i sabers per codi CA */
+  res.courses.forEach(function (c) {
+    c.areas = c.areas.map(function (a) {
+      var map = {}, order = [];
+      a.crit.forEach(function (x) {
+        map[x.code] = { code: x.code, text: x.text, sabers: [], inCrit: true };
+        order.push(x.code);
+      });
+      a.sab.forEach(function (x) {
+        if (!map[x.code]) { map[x.code] = { code: x.code, text: x.text, sabers: [], inCrit: false }; order.push(x.code); }
+        map[x.code].sabers = x.items.slice();
+      });
+      order.sort(function (p, q) {
+        var pa = p.split('.').map(Number), qa = q.split('.').map(Number);
+        return pa[0] - qa[0] || pa[1] - qa[1];
+      });
+      return { name: a.name, rows: order.map(function (k) { return map[k]; }) };
+    });
+  });
+  return res;
+}
+
+/* ---------- Redacció de descriptors ---------- */
+var IRR = {
+  'fer': 'fa', 'prendre': 'pren', 'reconèixer': 'reconeix', 'conèixer': 'coneix',
+  'inserir': 'insereix', 'protegir': 'protegeix', 'introduir': 'introdueix',
+  'prevenir': 'prevé', 'escriure': 'escriu', 'comunicar-se': 'es comunica'
+};
+var NOM = {
+  'identificació': 'identificar', 'ús': 'utilitzar', 'utilització': 'utilitzar',
+  'aplicació': 'aplicar', 'creació': 'crear', 'inserció': 'inserir', 'inserició': 'inserir',
+  'organització': 'organitzar', 'citació': 'citar', 'cerca': 'cercar',
+  'assignació': 'assignar', 'diferenciació': 'diferenciar', 'detecció': 'detectar',
+  'reconeixement': 'reconèixer', 'coneixement': 'conèixer', 'adopció': 'adoptar',
+  'protecció': 'protegir', 'tancament': 'tancar', 'adjunció': 'adjuntar',
+  'importació': 'importar', 'emmagatzematge': 'emmagatzemar', 'introducció': 'conèixer',
+  'prevenció': 'prevenir', 'respecte': 'respectar', 'configuració': 'configurar',
+  'edició': 'editar', 'recerca': 'cercar', 'selecció': 'seleccionar'
+};
+var W = '[A-Za-zÀ-ÿ·]';
+
+function capFirst(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function lowFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+function isInf(w) { return /^[a-zà-ÿ]+(ar|er|ir|re)(-se)?$/i.test(w); }
+
+function conj1(v) {
+  v = v.toLowerCase();
+  if (IRR[v]) return IRR[v];
+  if (/-se$/.test(v)) return 'es ' + conj1(v.slice(0, -3));
+  if (/ar$/.test(v)) return v.slice(0, -2) + 'a';
+  if (/ir$/.test(v)) return v.slice(0, -2) + 'eix';
+  return v;
+}
+function conjPhrase(inf) {
+  var t = inf.split(' ');
+  var out = [conj1(t[0])], k = 1;
+  if (t[1] === 'i' && t[2] && isInf(t[2])) { out.push('i', conj1(t[2])); k = 3; }
+  return out.concat(t.slice(k)).join(' ');
+}
+
+function qualifier(text) {
+  if (/de (manera|forma) autònoma/i.test(text)) return 'auto';
+  if (/de (manera|forma) guiada|amb l.orientació|amb la guia|dirigid/i.test(text)) return 'guided';
+  return 'neutral';
+}
+
+function cleanCore(t) {
+  t = t.replace(/\s*\([^)]*\)/g, '');
+  t = t.replace(/,?\s*de (manera|forma) (guiada|autònoma),?/gi, ' ');
+  t = t.replace(/,?\s*amb (l.orientació|la guia) del o de la docent,?/gi, ' ');
+  t = t.replace(/\s*dirigid(es|s|a)? pel o per la docent/gi, '');
+  t = t.replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/\s{2,}/g, ' ').replace(/[.\s]+$/, '').trim();
+  return t;
+}
+
+function sabToInf(s) {
+  s = s.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
+  var m = s.match(new RegExp('^(' + W + '+)(.*)$'));
+  if (!m) return null;
+  var w = m[1].toLowerCase(), rest = m[2];
+  if (!NOM[w]) return isInf(m[1]) ? s : null;
+  var verbs = [NOM[w]];
+  var m2 = rest.match(new RegExp('^ i (' + W + '+)(.*)$'));
+  if (m2 && NOM[m2[1].toLowerCase()]) { verbs.push(NOM[m2[1].toLowerCase()]); rest = m2[2]; }
+  var r = rest;
+  if (/^\s*d['’]/.test(r)) r = r.replace(/^\s*d['’]/, ' ');
+  else if (/^\s+de l['’]/.test(r)) r = r.replace(/^\s+de l['’]/, " l'");
+  else if (/^\s+de la\s/.test(r)) r = r.replace(/^\s+de la\s+/, ' la ');
+  else if (/^\s+de les\s/.test(r)) r = r.replace(/^\s+de les\s+/, ' les ');
+  else if (/^\s+dels\s/.test(r)) r = r.replace(/^\s+dels\s+/, ' els ');
+  else if (/^\s+del\s/.test(r)) r = r.replace(/^\s+del\s+/, ' el ');
+  else if (/^\s+de\s/.test(r)) r = r.replace(/^\s+de\s+/, ' ');
+  return capFirst(verbs.join(' i ')) + (r.charAt(0) === ' ' ? '' : ' ') + r.replace(/^ +/, ' ').replace(/^ (?=l')/, ' ');
+}
+
+var SUP = {
+  guided: [
+    ', ni tan sols amb ajuda constant del docent',
+    ', amb ajuda freqüent del docent i en situacions molt pautades',
+    ', amb poca ajuda del docent i amb pocs errors',
+    ', amb una guia mínima i sense errors, i ho transfereix a situacions noves'
+  ],
+  auto: [
+    ', ni tan sols amb ajuda del docent',
+    ', amb alguna ajuda del docent i errors puntuals',
+    ' de manera autònoma, amb algun error poc rellevant',
+    ' de manera autònoma i sense errors, i ho adapta a contextos nous'
+  ],
+  neutral: [
+    ', ni tan sols amb ajuda',
+    ', amb ajuda freqüent i amb errors',
+    ', amb poca ajuda i amb pocs errors',
+    ' de manera autònoma i sense errors, i ho transfereix a situacions noves'
+  ]
+};
+
+function fix(s) { return s.replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/\s+\./g, '.'); }
+
+function levelsFor(inf, qual) {
+  var sup = SUP[qual] || SUP.neutral;
+  var third = capFirst(conjPhrase(inf));
+  return [
+    fix('No aconsegueix ' + lowFirst(inf) + sup[0] + '.'),
+    fix(third + sup[1] + '.'),
+    fix(third + sup[2] + '.'),
+    fix(third + sup[3] + '.')
+  ];
+}
+
+function descForCriterion(text) {
+  return levelsFor(cleanCore(text), qualifier(text));
+}
+function descForSaber(item, parentText) {
+  var inf = sabToInf(cleanCore(item));
+  var q = qualifier(parentText || '');
+  if (!inf) {
+    var low = lowFirst(cleanCore(item));
+    return [
+      fix('No demostra domini de «' + low + '»' + SUP[q][0] + '.'),
+      fix('Demostra un domini bàsic de «' + low + '»' + SUP[q][1] + '.'),
+      fix('Demostra un bon domini de «' + low + '»' + SUP[q][2] + '.'),
+      fix('Demostra un domini complet de «' + low + '»' + SUP[q][3] + '.')
+    ];
+  }
+  return levelsFor(inf, q);
+}
+
+/* Construeix les rúbriques d'una àrea segons el mode ('criteris' | 'sabers') */
+function buildRubric(course, area, mode, school) {
+  var rows = [];
+  if (mode === 'sabers') {
+    area.rows.forEach(function (r) {
+      r.sabers.forEach(function (s) {
+        rows.push({ code: r.code, label: s, sabers: [], desc: descForSaber(s, r.text) });
+      });
+    });
+  } else {
+    area.rows.forEach(function (r) {
+      rows.push({ code: r.code, label: r.text, sabers: r.sabers.slice(), desc: descForCriterion(r.text) });
+    });
+  }
+  return {
+    school: school || '', course: course, area: area.name, mode: mode,
+    title: 'Rúbrica CDA · ' + course + ' · ' + area.name, rows: rows
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { parseReport: parseReport, buildRubric: buildRubric, sabToInf: sabToInf, cleanCore: cleanCore, descForCriterion: descForCriterion, LEVELS: LEVELS };
+}
+
+
+(function () {
+  var LOCAL = 'lib/'; /* carpeta amb còpies locals de les llibreries (buida: només des del CDN) */
+  var CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+  function libUrls(file, cdn) { return LOCAL ? [LOCAL + file, CDN + cdn] : [CDN + cdn]; }
+  var PDFJS = libUrls('pdf.min.js', 'pdf.js/3.11.174/pdf.min.js');
+  var JSZIP = libUrls('jszip.min.js', 'jszip/3.10.1/jszip.min.js');
+  var EXCELJS = libUrls('exceljs.min.js', 'exceljs/4.4.0/exceljs.min.js');
+  var STORE = 'cda-report-v1', WORK = 'cda-work-v1';
+  var HAS_SAMPLE = JSON.parse(document.getElementById('sample-data').textContent).courses.length > 0;
+
+  var S = { data: null, isSample: false, sel: {}, opts: { mode: 'criteris', showSab: true, levelCol: true }, rubrics: [], active: 0, edit: false };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      var v = attrs[k];
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null || c === false) continue;
+      e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    }
+    return e;
+  }
+
+  var toastT;
+  function toast(t) {
+    var el = $('toast'); el.textContent = t; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 4200);
+  }
+  function showMsg(t, err) {
+    var m = $('msg'); m.textContent = '';
+    if (t) m.appendChild(h('div', { class: 'msg' + (err ? ' error' : ''), text: t }));
+  }
+
+  /* ---------- càrrega de llibreries a demanda ---------- */
+  var libs = {};
+  function loadLib(list) {
+    list = [].concat(list);
+    var key = list[0];
+    if (!libs[key]) libs[key] = new Promise(function (res, rej) {
+      var i = 0;
+      (function next() {
+        var sc = document.createElement('script');
+        sc.src = list[i];
+        sc.onload = function () { res(list[i]); };
+        sc.onerror = function () {
+          sc.remove();
+          if (++i < list.length) next();
+          else { delete libs[key]; rej(new Error('No s\'ha pogut carregar una llibreria necessària. Comprova la connexió.')); }
+        };
+        document.head.appendChild(sc);
+      })();
+    });
+    return libs[key];
+  }
+
+  /* ---------- lectura de fitxers ---------- */
+  function itemsToLines(items) {
+    var rows = [];
+    items.forEach(function (it) {
+      if (!it.str) return;
+      var x = it.transform[4], y = it.transform[5];
+      var r = null;
+      for (var i = 0; i < rows.length; i++) if (Math.abs(rows[i].y - y) < 2.5) { r = rows[i]; break; }
+      if (!r) { r = { y: y, parts: [] }; rows.push(r); }
+      r.parts.push({ x: x, s: it.str, w: it.width || 0 });
+    });
+    rows.sort(function (a, b) { return b.y - a.y; });
+    return rows.map(function (r) {
+      r.parts.sort(function (a, b) { return a.x - b.x; });
+      var s = '', px = null;
+      r.parts.forEach(function (p) {
+        if (px !== null && p.x - px > 1 && !/\s$/.test(s) && !/^\s/.test(p.s)) s += ' ';
+        s += p.s; px = p.x + p.w;
+      });
+      return s;
+    });
+  }
+  function pdfToText(buf) {
+    return loadLib(PDFJS).then(function (used) {
+      var lib = window.pdfjsLib;
+      lib.GlobalWorkerOptions.workerSrc = used.replace('pdf.min.js', 'pdf.worker.min.js');
+      return lib.getDocument({ data: buf }).promise;
+    }).then(function (doc) {
+      var out = [], p = Promise.resolve();
+      for (var n = 1; n <= doc.numPages; n++) (function (n) {
+        p = p.then(function () { return doc.getPage(n); })
+          .then(function (pg) { return pg.getTextContent(); })
+          .then(function (tc) { out = out.concat(itemsToLines(tc.items)); });
+      })(n);
+      return p.then(function () { return out.join('\n'); });
+    });
+  }
+  function docxToText(buf) {
+    return loadLib(JSZIP).then(function () { return window.JSZip.loadAsync(buf); })
+      .then(function (zip) {
+        var f = zip.file('word/document.xml');
+        if (!f) throw new Error('Aquest fitxer no sembla un document Word (.docx) vàlid.');
+        return f.async('string');
+      }).then(function (xml) {
+        var doc = new DOMParser().parseFromString(xml, 'application/xml');
+        var ps = doc.getElementsByTagName('w:p'), out = [];
+        for (var i = 0; i < ps.length; i++) {
+          var p = ps[i], ts = p.getElementsByTagName('w:t'), s = '';
+          for (var j = 0; j < ts.length; j++) s += ts[j].textContent;
+          if (!s.trim()) continue;
+          var listed = p.getElementsByTagName('w:numPr').length > 0 && s.trim().charAt(0) !== '•';
+          out.push((listed ? '• ' : '') + s);
+        }
+        return out.join('\n');
+      });
+  }
+
+  function handleFile(f) {
+    if (!f) return;
+    var ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (ext === 'doc') { showMsg('Els fitxers .doc (Word antic) no es poden llegir des del navegador. Obre\'l amb Word o LibreOffice i desa\'l com a .docx o PDF.', true); return; }
+    showMsg('Llegint «' + f.name + '»…');
+    var p;
+    if (ext === 'pdf') p = f.arrayBuffer().then(pdfToText);
+    else if (ext === 'docx') p = f.arrayBuffer().then(docxToText);
+    else if (ext === 'txt' || ext === 'md') p = f.text();
+    else { showMsg('Format no admès. Usa un PDF o un document Word (.docx).', true); return; }
+    p.then(function (t) { loadText(t); }).catch(function (e) { showMsg(e && e.message ? e.message : 'No s\'ha pogut llegir el fitxer.', true); });
+  }
+
+  function loadText(text) {
+    var d = parseReport(text);
+    var n = 0; d.courses.forEach(function (c) { n += c.areas.length; });
+    if (!d.courses.length || !n) {
+      showMsg('No he trobat cursos ni àrees en aquest contingut. Comprova que és l\'informe de la CDA: ha de contenir «Competència Digital de l\'Alumnat - 1r» i «Criteris d\'avaluació per a l\'àrea…». Si és un PDF escanejat (imatge), no es pot llegir.', true);
+      return;
+    }
+    showMsg('');
+    S.data = d; S.isSample = false; S.sel = {}; S.rubrics = [];
+    try { localStorage.setItem(STORE, JSON.stringify(d)); localStorage.removeItem(WORK); } catch (e) {}
+    renderAll();
+    $('results').hidden = true;
+    toast('Informe carregat. Tria ara els cursos i les àrees.');
+  }
+
+  /* ---------- pintat ---------- */
+  function totals() {
+    var t = { c: 0, a: 0, ca: 0, s: 0 };
+    S.data.courses.forEach(function (c) { t.c++; c.areas.forEach(function (a) { t.a++; a.rows.forEach(function (r) { t.ca++; t.s += r.sabers.length; }); }); });
+    return t;
+  }
+  function renderStatus() {
+    var t = totals(), box = $('status'); box.textContent = '';
+    if (!t.c) { box.appendChild(h('span', { class: 'chip', text: 'Encara no has carregat cap informe' })); return; }
+    if (S.data.school) box.appendChild(h('strong', { text: S.data.school }));
+    box.appendChild(h('span', { class: 'chip ok', text: t.c + ' cursos · ' + t.a + ' àrees · ' + t.ca + ' criteris · ' + t.s + ' sabers' }));
+    if (S.isSample) box.appendChild(h('span', { class: 'chip example', text: 'Dades d\'exemple: carrega el teu informe per substituir-les' }));
+    else if (HAS_SAMPLE) box.appendChild(h('button', { class: 'btn ghost tiny', type: 'button', onclick: useSample, text: 'Torna a l\'exemple' }));
+  }
+  function key(ci, ai) { return ci + ':' + ai; }
+  function renderSelect() {
+    var box = $('courses'); box.textContent = '';
+    if (!S.data.courses.length) { box.appendChild(h('p', { class: 'muted', text: 'Carrega l\'informe al pas 1 i aquí podràs triar els cursos i les àrees.' })); return; }
+    S.data.courses.forEach(function (c, ci) {
+      var list = h('div');
+      c.areas.forEach(function (a, ai) {
+        var ca = a.rows.length, sb = 0; a.rows.forEach(function (r) { sb += r.sabers.length; });
+        var cb = h('input', { type: 'checkbox', id: 'a-' + ci + '-' + ai });
+        cb.checked = !!S.sel[key(ci, ai)];
+        cb.addEventListener('change', function () { S.sel[key(ci, ai)] = cb.checked; updateGen(); });
+        list.appendChild(h('label', { class: 'check', for: 'a-' + ci + '-' + ai }, cb, h('span', { text: a.name }), h('span', { class: 'cnt', text: ca + (ca === 1 ? ' criteri' : ' criteris') + ' · ' + sb + (sb === 1 ? ' saber' : ' sabers') })));
+      });
+      function setAll(v) { c.areas.forEach(function (a, ai) { S.sel[key(ci, ai)] = v; }); renderSelect(); updateGen(); }
+      box.appendChild(h('div', { class: 'course' },
+        h('header', null, h('h3', { text: c.name }), h('div', null,
+          h('button', { class: 'btn ghost tiny', type: 'button', onclick: function () { setAll(true); }, text: 'Tot' }),
+          h('button', { class: 'btn ghost tiny', type: 'button', onclick: function () { setAll(false); }, text: 'Cap' }))),
+        list));
+    });
+  }
+  function selCount() { var n = 0; for (var k in S.sel) if (S.sel[k]) n++; return n; }
+  function updateGen() {
+    var n = selCount(), b = $('gen');
+    b.disabled = n === 0;
+    b.textContent = n ? 'Genera ' + n + (n === 1 ? ' rúbrica' : ' rúbriques') : 'Genera les rúbriques';
+    $('genHint').textContent = n ? '' : (S.data.courses.length ? 'Tria almenys una àrea al pas 2.' : 'Carrega primer un informe al pas 1.');
+  }
+  function renderAll() { renderStatus(); renderSelect(); updateGen(); }
+
+  /* ---------- desat local ---------- */
+  var saveT;
+  function saveWork() {
+    clearTimeout(saveT);
+    saveT = setTimeout(function () {
+      try { localStorage.setItem(WORK, JSON.stringify({ sel: S.sel, opts: S.opts, rubrics: S.rubrics, active: S.active })); } catch (e) {}
+    }, 300);
+  }
+
+  /* ---------- generació ---------- */
+  function rid(r) { return r.course + '|' + r.area + '|' + r.mode; }
+  function generate(scroll) {
+    var mode = S.opts.mode, out = [], skipped = [], old = {};
+    S.rubrics.forEach(function (r) { old[rid(r)] = r; });
+    S.data.courses.forEach(function (c, ci) {
+      c.areas.forEach(function (a, ai) {
+        if (!S.sel[key(ci, ai)]) return;
+        var r = buildRubric(c.name, a, mode, S.data.school);
+        if (!r.rows.length) { skipped.push(c.name + ' · ' + a.name); return; }
+        var o = old[rid(r)];
+        if (o && o.rows.length === r.rows.length) r = o; /* conserva edicions i avaluació */
+        if (!r.picks) r.picks = {};
+        out.push(r);
+      });
+    });
+    S.rubrics = out; S.active = 0;
+    renderResults(skipped); saveWork();
+    if (scroll && out.length) $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function renderResults(skipped) {
+    var res = $('results'); res.hidden = false;
+    var sk = $('skipped'); sk.textContent = '';
+    if (skipped && skipped.length) sk.appendChild(h('div', { class: 'msg', text: (S.opts.mode === 'sabers' ? 'Sense sabers a l\'informe, no s\'han generat: ' : 'Sense criteris, no s\'han generat: ') + skipped.join('; ') + '.' }));
+    var has = S.rubrics.length > 0;
+    $('xlsx').disabled = !has; $('evalbar').hidden = !has;
+    var tabs = $('tabs'); tabs.textContent = '';
+    S.rubrics.forEach(function (r, i) {
+      tabs.appendChild(h('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': i === S.active ? 'true' : 'false', onclick: function () { S.active = i; renderResults(skipped); saveWork(); }, text: r.course + ' · ' + r.area }));
+    });
+    var t = $('rtable'); t.textContent = '';
+    if (!has) { $('rtitle').textContent = 'Cap rúbrica per mostrar'; $('rmeta').textContent = ''; return; }
+    renderTable(S.rubrics[S.active], t);
+    updateSummary();
+  }
+  function paste(e) {
+    e.preventDefault();
+    var tx = (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\s+/g, ' ');
+    document.execCommand('insertText', false, tx);
+  }
+  function visRows(r) { return r.rows.filter(function (x) { return !x.off; }); }
+  function updateSummary() {
+    var r = S.rubrics[S.active], box = $('evsum'); box.textContent = '';
+    if (!r) return;
+    var cnt = [0, 0, 0, 0], n = 0, vis = visRows(r).length, offN = r.rows.length - vis;
+    for (var k in r.picks) { cnt[r.picks[k]]++; n++; }
+    var rb = $('restoreRows'); rb.hidden = offN === 0; rb.textContent = 'Restaura les files tretes (' + offN + ')';
+    box.appendChild(h('span', { class: 'chip', text: n + ' de ' + vis + (r.mode === 'sabers' ? (vis === 1 ? ' saber' : ' sabers') : (vis === 1 ? ' criteri' : ' criteris')) + (vis === 1 ? ' avaluat' : ' avaluats') }));
+    LEVELS.forEach(function (l, i) { box.appendChild(h('span', { class: 'chip c' + (i + 1), text: l + ': ' + cnt[i] })); });
+  }
+  function renderTable(r, t) {
+    $('rtitle').textContent = r.title;
+    var nvis = visRows(r).length, noff = r.rows.length - nvis;
+    $('rmeta').textContent = (r.school ? r.school + ' · ' : '') + nvis + (r.mode === 'sabers' ? (nvis === 1 ? ' saber' : ' sabers') : (nvis === 1 ? ' criteri' : ' criteris')) + ' · ' + (r.mode === 'sabers' ? 'una fila per saber' : 'una fila per criteri') + (noff ? ' · ' + noff + (noff === 1 ? ' fila treta' : ' files tretes') : '');
+    var showSab = r.mode === 'criteris' && S.opts.showSab;
+    var hr = h('tr', null, h('th', { class: 'c-code', text: 'Codi' }), h('th', { class: 'c-main', text: r.mode === 'sabers' ? 'Saber' : 'Criteri d\'avaluació' }));
+    if (showSab) hr.appendChild(h('th', { class: 'c-sab', text: 'Sabers' }));
+    LEVELS.forEach(function (l, i) { hr.appendChild(h('th', { class: 'c-lv lv' + (i + 1), text: l })); });
+    var tb = h('tbody');
+    if (!nvis) tb.appendChild(h('tr', null, h('td', { class: 'emptyrow', colspan: String(2 + (showSab ? 1 : 0) + 4), text: 'Has tret totes les files d\'aquesta rúbrica. Restaura-les amb el botó de dalt.' })));
+    r.rows.forEach(function (row, ri) {
+      if (row.off) return;
+      function removeRow() { row.off = true; delete r.picks[ri]; refresh(); }
+      var tr = h('tr', null, h('td', null, h('span', { class: 'code', text: 'CA ' + row.code }),
+        h('button', { class: 'rm', type: 'button', title: 'Treu aquesta fila de la rúbrica', 'aria-label': 'Treu la fila: ' + row.label.slice(0, 70), onclick: removeRow, text: 'Treu' })), h('td', { text: row.label }));
+      if (showSab) {
+        var td0 = h('td');
+        if (row.sabers.length) { var ul = h('ul'); row.sabers.forEach(function (s) { ul.appendChild(h('li', { text: s })); }); td0.appendChild(ul); }
+        else td0.appendChild(h('span', { class: 'muted', text: 'Sense sabers a l\'informe' }));
+        tr.appendChild(td0);
+      }
+      var cells = [];
+      function paint() {
+        var p = r.picks[ri];
+        cells.forEach(function (c, k) { c.classList.toggle('on', p === k); c.setAttribute('aria-checked', p === k ? 'true' : 'false'); });
+        tr.classList.toggle('done', p != null);
+      }
+      function choose(k) {
+        if (r.picks[ri] === k) delete r.picks[ri]; else r.picks[ri] = k;
+        paint(); updateSummary(); saveWork();
+      }
+      row.desc.forEach(function (d, k) {
+        var td;
+        if (S.edit) {
+          td = h('td', { class: 'ed', contenteditable: 'true', spellcheck: 'true', lang: 'ca', 'aria-label': LEVELS[k] + ' · CA ' + row.code, text: d });
+          td.addEventListener('input', function () { row.desc[k] = td.textContent; saveWork(); });
+          td.addEventListener('paste', paste);
+        } else {
+          td = h('td', { class: 'pick lv' + (k + 1), role: 'radio', tabindex: '0', 'aria-checked': 'false', 'aria-label': LEVELS[k] + ' · CA ' + row.code + ': ' + d, text: d });
+          td.addEventListener('click', function () { choose(k); });
+          td.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(k); } });
+          cells.push(td);
+        }
+        tr.appendChild(td);
+      });
+      if (!S.edit) paint();
+      tb.appendChild(tr);
+    });
+    t.appendChild(h('thead', null, hr)); t.appendChild(tb);
+  }
+
+  /* ---------- exportació ---------- */
+  function evalLine() {
+    return 'Alumne/a: ______________________    Grup: ________    Data: ____________';
+  }
+  function sheetName(base, used) {
+    var n = base.replace(/[\\\/\?\*\[\]:]/g, '').slice(0, 31), k = 2, cand = n;
+    while (used[cand.toLowerCase()]) { var suf = ' ' + k++; cand = n.slice(0, 31 - suf.length) + suf; }
+    used[cand.toLowerCase()] = true; return cand;
+  }
+  var FILL = ['FFF8E5E0', 'FFF7EBC9', 'FFDCEDF4', 'FFDAEEDC'], SEL = ['FFF1B8AE', 'FFF0D58A', 'FF9DCCE0', 'FF9BD3A5'];
+  var INK = ['FFA8402F', 'FF8F5F00', 'FF1B6685', 'FF2A7539'];
+  function colL(n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function addSheet(wb, r, used) {
+    var showSab = r.mode === 'criteris' && S.opts.showSab;
+    var lv0 = 2 + (showSab ? 1 : 0), nivIdx = lv0 + 4; /* índexs base 0 del primer nivell i de «Nivell assolit» (darrere dels quatre nivells) */
+    var ws = wb.addWorksheet(sheetName(r.course + ' ' + r.area + (r.mode === 'sabers' ? ' (sabers)' : ''), used), { views: [{ state: 'frozen', ySplit: 4 }] });
+    var heads = ['Codi', r.mode === 'sabers' ? 'Saber' : 'Criteri d\'avaluació'], widths = [8, 46];
+    if (showSab) { heads.push('Sabers'); widths.push(42); }
+    LEVELS.forEach(function (l) { heads.push(l); widths.push(36); });
+    heads.push('Nivell assolit'); widths.push(24);
+    heads.push('Observacions'); widths.push(30);
+    widths.forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
+    var n = heads.length, thin = { style: 'thin', color: { argb: 'FFBFCBC8' } }, border = { top: thin, left: thin, bottom: thin, right: thin };
+    ws.mergeCells(1, 1, 1, n); ws.getCell(1, 1).value = r.title; ws.getCell(1, 1).font = { bold: true, size: 15, color: { argb: 'FF0B6B62' } };
+    ws.mergeCells(2, 1, 2, n);
+    ws.getCell(2, 1).value = (r.school ? r.school + ' · ' : '') + 'Competència Digital de l\'Alumnat · ' + r.course + ' · ' + r.area + '   |   Tria el nivell a la columna «Nivell assolit» i s\'il·luminarà el descriptor.';
+    ws.getCell(2, 1).font = { color: { argb: 'FF55676A' } };
+    ws.mergeCells(3, 1, 3, n); ws.getCell(3, 1).value = evalLine(); ws.getCell(3, 1).font = { bold: true };
+    var hrow = ws.getRow(4); hrow.height = 30;
+    heads.forEach(function (t, i) {
+      var c = hrow.getCell(i + 1), li = i - lv0, ok = li >= 0 && li < 4, isNiv = i === nivIdx;
+      c.value = t; c.border = border; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      c.font = { bold: true, color: { argb: ok ? INK[li] : (isNiv ? 'FF0B6B62' : 'FF14211E') } };
+      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ok ? FILL[li] : (isNiv ? 'FFDCEFEC' : 'FFEAF1EF') } };
+    });
+    var vrows = [];
+    r.rows.forEach(function (x, ri) { if (!x.off) vrows.push({ x: x, ri: ri }); });
+    var first = 5, last = 4 + vrows.length, nl = colL(nivIdx + 1);
+    vrows.forEach(function (v, vi) {
+      var x = v.x, p = r.picks[v.ri];
+      var vals = ['CA ' + x.code, x.label];
+      if (showSab) vals.push(x.sabers.map(function (s) { return '• ' + s; }).join('\n'));
+      vals = vals.concat(x.desc); vals.push(p != null ? LEVELS[p] : null); vals.push(null);
+      var row = ws.getRow(first + vi);
+      vals.forEach(function (val, i) {
+        var c = row.getCell(i + 1);
+        if (val !== null) c.value = val;
+        c.border = border;
+        c.alignment = { vertical: 'top', wrapText: true, horizontal: i === 0 ? 'center' : 'left' };
+        if (i === 0) c.font = { bold: true, color: { argb: 'FF0B6B62' } };
+        if (i === nivIdx) c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      });
+      row.getCell(nivIdx + 1).dataValidation = {
+        type: 'list', allowBlank: true, formulae: ['"' + LEVELS.join(',') + '"'],
+        showErrorMessage: true, errorStyle: 'error', errorTitle: 'Nivell d\'assoliment', error: 'Tria un dels quatre nivells de la llista.'
+      };
+    });
+    /* il·lumina el descriptor triat i pinta la casella del nivell */
+    var pr = 1;
+    LEVELS.forEach(function (l, k) {
+      var lc = colL(lv0 + 1 + k), st = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: SEL[k] } }, font: { bold: true, color: { argb: 'FF14211E' } } };
+      ws.addConditionalFormatting({ ref: lc + first + ':' + lc + last, rules: [{ type: 'expression', formulae: ['$' + nl + first + '=' + lc + '$4'], style: st, priority: pr++ }] });
+      ws.addConditionalFormatting({ ref: nl + first + ':' + nl + last, rules: [{ type: 'expression', formulae: ['$' + nl + first + '=$' + lc + '$4'], style: st, priority: pr++ }] });
+    });
+    /* resum amb fórmules */
+    var sr = last + 2, rng = '$' + nl + '$' + first + ':$' + nl + '$' + last;
+    ws.getCell(sr, 2).value = 'Total per nivell'; ws.getCell(sr, 2).font = { bold: true }; ws.getCell(sr, 2).alignment = { horizontal: 'right' };
+    LEVELS.forEach(function (l, k) {
+      var lc = colL(lv0 + 1 + k), c = ws.getCell(sr, lv0 + 1 + k);
+      c.value = { formula: 'COUNTIF(' + rng + ',' + lc + '$4)' };
+      c.font = { bold: true, color: { argb: INK[k] } }; c.alignment = { horizontal: 'center' };
+      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: FILL[k] } }; c.border = border;
+    });
+    ws.getCell(sr + 1, 2).value = 'Criteris avaluats'; ws.getCell(sr + 1, 2).font = { bold: true }; ws.getCell(sr + 1, 2).alignment = { horizontal: 'right' };
+    var ec = ws.getCell(sr + 1, nivIdx + 1);
+    ec.value = { formula: 'COUNTIF(' + rng + ',"?*")&" de ' + vrows.length + '"' };
+    ec.font = { bold: true }; ec.alignment = { horizontal: 'center' };
+  }
+  function getSaver() {
+    return Promise.resolve(function (name, buf) {
+      var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      return Promise.resolve();
+    });
+  }
+  function exportXlsx() {
+    var list = S.rubrics.filter(function (r) { return visRows(r).length > 0; });
+    if (!list.length) { toast('No queda cap fila per descarregar. Restaura les files tretes.'); return; }
+    var btn = $('xlsx'); btn.disabled = true;
+    Promise.all([getSaver(), loadLib(EXCELJS)]).then(function (a) {
+      var save = a[0];
+      if (!save) { toast('Aquesta vista no permet descarregar fitxers. Prova-ho des d\'un navegador d\'escriptori.'); return; }
+      var wb = new window.ExcelJS.Workbook(), used = {};
+      list.forEach(function (r) { addSheet(wb, r, used); });
+      return wb.xlsx.writeBuffer().then(function (buf) {
+        var one = list.length === 1 ? '_' + list[0].course + '_' + list[0].area.replace(/[^\wÀ-ÿ]+/g, '_') : '';
+        return save('Rubriques_CDA' + one + '.xlsx', buf).then(function () { toast('Fitxer desat. Puja\'l a Google Drive per obrir-lo amb Fulls de càlcul.'); });
+      });
+    }).catch(function (e) {
+      if (e && e.code === 'declined') return;
+      toast(e && e.message ? e.message : 'No s\'ha pogut crear el fitxer.');
+    }).then(function () { btn.disabled = !S.rubrics.length; });
+  }
+
+  /* ---------- arrencada ---------- */
+  function sampleData() {
+    S.data = JSON.parse($('sample-data').textContent); S.isSample = HAS_SAMPLE; S.sel = {}; S.rubrics = [];
+    S.data.courses.forEach(function (c, ci) { if (c.name === '3r') c.areas.forEach(function (a, ai) { if (a.name === 'Llengua estrangera') S.sel[key(ci, ai)] = true; }); });
+  }
+  function useSample() {
+    try { localStorage.removeItem(STORE); localStorage.removeItem(WORK); } catch (e) {}
+    sampleData(); renderAll(); generate(false);
+  }
+  function syncControls() {
+    document.querySelectorAll('input[name="mode"]').forEach(function (r) { r.checked = r.value === S.opts.mode; });
+    $('optSab').checked = S.opts.showSab; $('optSab').disabled = S.opts.mode === 'sabers';     $('modeEval').setAttribute('aria-pressed', S.edit ? 'false' : 'true');
+    $('modeEdit').setAttribute('aria-pressed', S.edit ? 'true' : 'false');
+  }
+  function refresh() {
+    if (S.rubrics.length) { var t = $('rtable'); t.textContent = ''; renderTable(S.rubrics[S.active], t); updateSummary(); }
+    saveWork();
+  }
+
+  $('file').addEventListener('change', function (e) { handleFile(e.target.files[0]); e.target.value = ''; });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { handleFile(e.dataTransfer.files[0]); });
+  $('readPaste').addEventListener('click', function () { loadText($('paste').value); });
+  document.querySelectorAll('input[name="mode"]').forEach(function (r) { r.addEventListener('change', function () { S.opts.mode = r.value; $('optSab').disabled = r.value === 'sabers'; saveWork(); }); });
+  $('optSab').addEventListener('change', function (e) { S.opts.showSab = e.target.checked; refresh(); });
+  $('gen').addEventListener('click', function () { generate(true); });
+  $('xlsx').addEventListener('click', exportXlsx);
+  $('modeEval').addEventListener('click', function () { S.edit = false; syncControls(); refresh(); });
+  $('modeEdit').addEventListener('click', function () { S.edit = true; syncControls(); refresh(); });
+  $('restoreRows').addEventListener('click', function () { var r = S.rubrics[S.active]; if (r) { r.rows.forEach(function (x) { delete x.off; }); refresh(); } });
+  $('clearRub').addEventListener('click', function () { var r = S.rubrics[S.active]; if (r) { r.picks = {}; refresh(); } });
+  var nsT, nsArmed = false;
+  $('newStudent').addEventListener('click', function () {
+    var b = this;
+    if (!nsArmed) {
+      nsArmed = true; b.textContent = 'Segur? Esborra totes les caselles';
+      nsT = setTimeout(function () { nsArmed = false; b.textContent = 'Nou alumne/a'; }, 3500);
+      return;
+    }
+    clearTimeout(nsT); nsArmed = false; b.textContent = 'Nou alumne/a';
+    S.rubrics.forEach(function (r) { r.picks = {}; });
+    refresh();
+    toast('Caselles buidades. Preparat per a un nou alumne/a.');
+  });
+
+  var saved = null, work = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); work = JSON.parse(localStorage.getItem(WORK) || 'null'); } catch (e) {}
+  if (saved && saved.courses && saved.courses.length) { S.data = saved; S.isSample = false; S.sel = {}; S.rubrics = []; }
+  else sampleData();
+  if (work && work.ev) { delete work.ev; try { localStorage.setItem(WORK, JSON.stringify(work)); } catch (e) {} }
+  if (work && work.rubrics && work.rubrics.length) {
+    S.sel = work.sel || {};
+    S.opts = Object.assign(S.opts, work.opts || {}); S.opts.levelCol = true;
+    S.rubrics = work.rubrics.map(function (r) { if (!r.picks) r.picks = {}; return r; });
+    S.active = Math.min(work.active || 0, S.rubrics.length - 1);
+    syncControls(); renderAll(); renderResults([]);
+  } else {
+    syncControls(); renderAll();
+    if (S.isSample) generate(false);
+  }
+})();
+</script>
+</body>
+</html>
